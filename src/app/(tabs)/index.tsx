@@ -18,7 +18,7 @@ import { useCity } from '@/lib/city';
 import { latestClip, latestGenre, latestPost, mixFeed, sponsoredPosts } from '@/lib/feed';
 import { postMediaUrl, supabase } from '@/lib/supabase';
 import type { Post, Venue, VenueType } from '@/lib/types';
-import { CITY, CROWD_LABELS, POST_TYPE_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, byDistance, distanceMeters, formatDistance, timeAgo, vibeColor } from '@/lib/vibe';
+import { CITY, CROWD_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, byDistance, distanceMeters, formatDistance, timeAgo, vibeColor } from '@/lib/vibe';
 
 const openVenue = (id: string) => router.push({ pathname: '/venue/[id]', params: { id } });
 
@@ -218,7 +218,7 @@ export default function Home() {
                 <Text style={[styles.caption, { color: colors.text }]}>
                   <Text style={styles.bold}>{now.report_count} objava</Text> u poslednjih 90 min
                 </Text>
-                {post && (
+                {!!post?.title && (
                   <Text style={[styles.caption, { color: colors.text }]} numberOfLines={2}>
                     <Text style={styles.bold}>{v.name}</Text> {post.title}
                   </Text>
@@ -273,7 +273,7 @@ function SponsoredPost({ post, venue }: { post: Post; venue: Venue }) {
         <VenueAvatar type={venue.type} size={40} live={false} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.name, { color: colors.text }]}>{venue.name}</Text>
-          <Text style={[styles.meta, { color: colors.textSecondary }]}>Sponzorisano · {POST_TYPE_LABELS[post.type]}</Text>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>Sponzorisano</Text>
         </View>
       </Pressable>
       {post.media_path && post.media_kind && <PostMedia kind={post.media_kind} path={post.media_path} style={styles.adMedia} />}

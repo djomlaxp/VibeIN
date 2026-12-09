@@ -248,7 +248,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.postTitle} numberOfLines={2}>
-                    {p.title}
+                    {p.title || 'Objava sa snimkom'}
                   </Text>
                   <Text style={styles.small}>
                     {POST_TYPE_LABELS[p.type]} · {on ? (p.valid_to ? `traje do ${new Date(p.valid_to).toLocaleDateString('sr-Latn')}` : 'bez roka') : 'isteklo'}

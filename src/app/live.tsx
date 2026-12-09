@@ -136,7 +136,7 @@ export default function Live() {
               ? clip
                 ? `Snimak gosta ${timeAgo(clip.created_at)}${clip.archived ? ' · arhiva' : ''}`
                 : ''
-              : post?.title ?? (clip ? `Snimak gosta ${timeAgo(clip.created_at)}.` : 'Još nema snimka odavde. Snimi prvi!');
+              : post?.title || (clip ? `Snimak gosta ${timeAgo(clip.created_at)}.` : 'Još nema snimka odavde. Snimi prvi!');
             return (
               <VenueMedia type={v.type} videoPath={clip?.video_path} playing={index === active} style={{ height }}>
                 <View style={[styles.rail, { bottom: insets.bottom + 120 }]}>

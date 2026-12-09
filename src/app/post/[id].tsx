@@ -11,8 +11,8 @@ import { useAuth } from '@/lib/auth';
 import { pickPostMedia, MAX_POST_VIDEO_SECONDS, type PickedMedia } from '@/lib/pick-media';
 import { MAX_POST_MEDIA_BYTES } from '@/lib/pick-media-types';
 import { POST_MEDIA_BUCKET, supabase } from '@/lib/supabase';
-import type { Post, Venue } from '@/lib/types';
-import { POST_TYPE_LABELS, errorMessage } from '@/lib/vibe';
+import type { Venue } from '@/lib/types';
+import { errorMessage } from '@/lib/vibe';
 
 const DURATIONS: ['1' | '7' | '30' | 'none', string][] = [
   ['1', 'Danas'],
@@ -21,22 +21,14 @@ const DURATIONS: ['1' | '7' | '30' | 'none', string][] = [
   ['none', 'Bez roka'],
 ];
 
-const PLACEHOLDERS: Record<Post['type'], string> = {
-  promo: 'npr. Petak: 2 za 1 do ponoći',
-  event: 'npr. Subota: DJ Marko od 22h',
-  prices: 'npr. Nove cene pića',
-  giveaway: 'npr. Osvoji bocu šampanjca',
-  info: 'npr. Nedeljom radimo od 12h',
-};
-
-// The verified owner posts a promotion, an event, drink prices, a prize game
-// or a notice. Pro venues can add a picture or a video up to 30 seconds.
+// The verified owner posts news for guests. One kind of post: the owner says
+// what it is in the text or in the video. Pro venues can add a picture or a
+// video up to 30 seconds.
 export default function NewPostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const { session } = useAuth();
   const [pro, setPro] = useState(false);
-  const [type, setType] = useState<Post['type']>('promo');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [days, setDays] = useState<(typeof DURATIONS)[number][0]>('7');
@@ -84,7 +76,7 @@ export default function NewPostScreen() {
     const { error } = await supabase.from('posts').insert({
       venue_id: id,
       author_id: session.user.id,
-      type,
+      type: 'promo',
       title: title.trim(),
       body: body.trim() || null,
       valid_to: validTo,
@@ -100,8 +92,6 @@ export default function NewPostScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={formStyles.content}>
-      <Choice label="Vrsta" options={Object.entries(POST_TYPE_LABELS) as [Post['type'], string][]} value={type} onChange={setType} />
-
       {pro ? (
         <View style={{ gap: Spacing.one }}>
           <Text style={[styles.label, { color: colors.text }]}>Slika ili video (nije obavezno)</Text>
@@ -127,12 +117,12 @@ export default function NewPostScreen() {
         </Pressable>
       )}
 
-      <Field label="Naslov" placeholder={PLACEHOLDERS[type]} value={title} onChangeText={setTitle} maxLength={80} />
-      <Field label="Detalji (nije obavezno)" placeholder="Ko svira, cene, pravila nagradne igre, rezervacije..." value={body} onChangeText={setBody} multiline />
+      <Field label={media ? 'Naslov (nije obavezno)' : 'Naslov'} placeholder="npr. Petak: 2 za 1 do ponoći" value={title} onChangeText={setTitle} maxLength={80} />
+      <Field label="Detalji (nije obavezno)" placeholder="Ko svira, cene, rezervacije..." value={body} onChangeText={setBody} multiline />
       <Choice label="Koliko dugo da se prikazuje" options={DURATIONS} value={days} onChange={setDays} />
       {days === '1' && <Text style={formStyles.hint}>Prikazuje se do 6 ujutru sledećeg dana.</Text>}
       {error && <Text style={formStyles.error}>{error}</Text>}
-      <SubmitButton title="Objavi" onPress={publish} busy={busy} disabled={title.trim().length < 3} />
+      <SubmitButton title="Objavi" onPress={publish} busy={busy} disabled={!media && title.trim().length < 3} />
     </ScrollView>
   );
 }

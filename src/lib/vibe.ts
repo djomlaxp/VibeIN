@@ -15,8 +15,9 @@ export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
   stadium: 'Stadion',
 };
 
+// New posts are all 'promo' (shown as "Objava"); the other kinds are only on older posts
 export const POST_TYPE_LABELS = {
-  promo: 'Promocija',
+  promo: 'Objava',
   event: 'Najava',
   prices: 'Cene pića',
   giveaway: 'Nagradna igra',
