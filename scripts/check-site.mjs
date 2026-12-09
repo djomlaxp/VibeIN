@@ -7,7 +7,8 @@ const page = await browser.newPage({ ...devices['Pixel 7'], colorScheme: 'dark' 
 const errors = [];
 page.on('pageerror', (e) => errors.push(`${e.message}\n${e.stack}`));
 page.on('console', (m) => m.type() === 'error' && console.log('console error:', m.text()));
-page.on('response', (r) => r.url().includes('supabase.co') && console.log(r.status(), r.url()));
+page.on('response', (r) => (r.url().includes('supabase.co') || r.status() >= 400) && console.log(r.status(), r.url()));
+page.on('requestfailed', (r) => console.log('failed', r.url(), r.failure()?.errorText));
 
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.waitForTimeout(5000);
