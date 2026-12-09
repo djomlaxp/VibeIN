@@ -10,8 +10,9 @@ page.on('console', (m) => m.type() === 'error' && console.log('console error:', 
 page.on('response', (r) => (r.url().includes('supabase.co') || r.status() >= 400) && console.log(r.status(), r.url()));
 page.on('requestfailed', (r) => console.log('failed', r.url(), r.failure()?.errorText));
 
-await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForTimeout(5000);
+// Looping videos keep the network busy, so don't wait for it to go quiet
+await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+await page.waitForTimeout(8000);
 const text = await page.innerText('body');
 console.log('Page text:\n' + text);
 await browser.close();
