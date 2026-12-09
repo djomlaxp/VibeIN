@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Heart, MapPin, Share2, Users, Video, X, type LucideIcon } from 'lucide-react-native';
+import { Flame, MapPin, Share2, Users, Video, X, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -143,9 +143,10 @@ export default function Live() {
                   <VibeBadge score={clipMode && clip ? clip.vibe : now?.vibe_score ?? null} size="large" />
                   {clip && (
                     <RailButton
-                      icon={Heart}
-                      label={likeCount > 0 ? String(likeCount) : 'Sviđa mi se'}
+                      icon={Flame}
+                      label={likeCount > 0 ? String(likeCount) : 'Gori!'}
                       active={liked}
+                      activeColor="#FF6B2C"
                       onPress={() => like(clip.id)}
                     />
                   )}
@@ -199,10 +200,10 @@ export default function Live() {
   );
 }
 
-function RailButton({ icon: Icon, label, onPress, active }: { icon: LucideIcon; label: string; onPress: () => void; active?: boolean }) {
+function RailButton({ icon: Icon, label, onPress, active, activeColor = Colors.accent }: { icon: LucideIcon; label: string; onPress: () => void; active?: boolean; activeColor?: string }) {
   return (
     <Pressable onPress={onPress} aria-label={label} style={styles.railButton}>
-      <Icon size={30} color={active ? Colors.accent : Colors.text} fill={active ? Colors.accent : 'transparent'} />
+      <Icon size={30} color={active ? activeColor : Colors.text} fill={active ? activeColor : 'transparent'} />
       <Text style={styles.railText}>{label}</Text>
     </Pressable>
   );

@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   Sparkles,
-  Heart,
   Star,
   Store,
   Trash2,
@@ -174,7 +173,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
           <Tile value={String(stats.month)} label="za 30 dana" />
           <Tile value={stats.avgVibe == null ? '–' : stats.avgVibe.toFixed(1)} label="prosečan vibe" color={stats.avgVibe == null ? undefined : vibeColor(stats.avgVibe)} />
           <Tile value={String(stats.withVideo)} label="sa snimkom" />
-          <Tile value={String(totalLikes)} label="sviđanja snimaka" />
+          <Tile value={String(totalLikes)} label="vatrica na snimcima" />
           <Tile value={stats.topGenre ?? '–'} label="najčešća muzika" small icon={stats.topGenre ? genreIcon(stats.topGenre) : undefined} />
         </View>
       </Section>
@@ -206,7 +205,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
       </Section>
 
       <Section icon={Video} title="Snimci gostiju">
-        <Text style={styles.muted}>Snimci se brišu posle 3 sata. Dodirni zvezdicu da sačuvaš najbolje na profilu lokala, tada ostaju zauvek. Srce pokazuje koliko se snimak svideo gostima.</Text>
+        <Text style={styles.muted}>Snimci se brišu posle 3 sata. Dodirni zvezdicu da sačuvaš najbolje na profilu lokala, tada ostaju zauvek. Vatrica pokazuje koliko je gostima snimak bio vruć.</Text>
         {clips.length === 0 ? (
           <Text style={styles.small}>Trenutno nema snimaka.</Text>
         ) : (
@@ -224,7 +223,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
                   <Text style={styles.clipTime}>{r.archived ? 'Sačuvan' : timeAgo(r.created_at)}</Text>
                   {!!likes.counts[r.id] && (
                     <View style={styles.clipLikes}>
-                      <Heart size={13} color="#fff" fill="#fff" />
+                      <Flame size={13} color="#fff" fill="#fff" />
                       <Text style={styles.clipLikesText}>{likes.counts[r.id]}</Text>
                     </View>
                   )}
