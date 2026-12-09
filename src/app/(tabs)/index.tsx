@@ -3,21 +3,22 @@ import { Link, router, useFocusEffect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { BarChart3, Bell, BriefcaseBusiness, ChevronRight, Heart, MapPin, ShieldCheck, Users, Video } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { VIBE_ICONS, genreIcon } from '@/components/icons';
 import { Logo } from '@/components/logo';
 import { Pill } from '@/components/pill';
-import { VENUE_ICONS, VenueAvatar } from '@/components/venue-avatar';
+import { PostMedia } from '@/components/post-media';
+import { POST_ICONS, VENUE_ICONS, VenueAvatar } from '@/components/venue-avatar';
 import { VenueMedia } from '@/components/venue-media';
 import { VibeBadge } from '@/components/vibe-badge';
 import { Fonts, OwnerColors, OwnerGradient, Spacing, useColors } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { useCity } from '@/lib/city';
-import { latestClip, latestGenre, latestPost } from '@/lib/feed';
-import { supabase } from '@/lib/supabase';
-import type { Venue, VenueType } from '@/lib/types';
-import { CITY, CROWD_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, byDistance, distanceMeters, formatDistance, timeAgo, vibeColor } from '@/lib/vibe';
+import { latestClip, latestGenre, latestPost, mixFeed, sponsoredPosts } from '@/lib/feed';
+import { postMediaUrl, supabase } from '@/lib/supabase';
+import type { Post, Venue, VenueType } from '@/lib/types';
+import { CITY, CROWD_LABELS, POST_TYPE_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, byDistance, distanceMeters, formatDistance, timeAgo, vibeColor } from '@/lib/vibe';
 
 const openVenue = (id: string) => router.push({ pathname: '/venue/[id]', params: { id } });
 
@@ -50,6 +51,9 @@ export default function Home() {
     () => venues.filter((v) => vibes[v.id]?.report_count).sort((a, b) => (vibes[b.id].vibe_score ?? 0) - (vibes[a.id].vibe_score ?? 0)),
     [venues, vibes],
   );
+  // Pro venues' posts with a picture or video, shown between the live venues
+  const ads = useMemo(() => sponsoredPosts(posts, venues, favorites), [posts, venues, favorites]);
+  const feed = useMemo(() => mixFeed(live, ads), [live, ads]);
   const rest = useMemo(
     () => venues.filter((v) => !vibes[v.id]?.report_count && (!filter || v.type === filter)).sort(byDistance(position)),
     [venues, vibes, filter, position],
@@ -95,14 +99,14 @@ export default function Home() {
         }}
       />
       <FlatList
-        data={live}
-        keyExtractor={(v) => v.id}
+        data={feed}
+        keyExtractor={(item) => (item.kind === 'venue' ? item.venue.id : `ad-${item.post.id}`)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} />}
         ListHeaderComponent={
           <>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.stories, { borderColor: colors.backgroundElement }]} contentContainerStyle={styles.storiesRow}>
-            {live.length === 0 && (
+            {live.length === 0 && ads.length === 0 && (
               <Text style={[styles.storiesEmpty, { color: colors.textSecondary }]}>Još niko nije javio atmosferu večeras. Budi prvi!</Text>
             )}
             {live.map((v) => {
@@ -115,6 +119,31 @@ export default function Home() {
                   </View>
                   <Text numberOfLines={1} style={[styles.storyName, { color: colors.text }]}>
                     {v.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+            {/* After the live venues: shortcuts to Pro venues' posts, gold ring */}
+            {ads.map((a) => {
+              const venue = venues.find((x) => x.id === a.venue_id);
+              if (!venue) return null;
+              const Icon = POST_ICONS[a.type];
+              return (
+                <Pressable
+                  key={`ad-${a.id}`}
+                  style={styles.story}
+                  onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id, post: a.id } })}>
+                  <LinearGradient colors={OwnerGradient} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={styles.adRing}>
+                    <View style={[styles.adInner, { backgroundColor: colors.backgroundElement, borderColor: colors.background }]}>
+                      {a.media_kind === 'image' && a.media_path ? (
+                        <Image source={{ uri: postMediaUrl(a.media_path) }} style={styles.adThumb} />
+                      ) : (
+                        <Icon size={26} color={OwnerColors.accent} />
+                      )}
+                    </View>
+                  </LinearGradient>
+                  <Text numberOfLines={1} style={[styles.storyName, { color: colors.text }]}>
+                    {venue.name}
                   </Text>
                 </Pressable>
               );
@@ -134,7 +163,12 @@ export default function Home() {
           )}
           </>
         }
-        renderItem={({ item: v }) => {
+        renderItem={({ item }) => {
+          if (item.kind === 'ad') {
+            const venue = venues.find((x) => x.id === item.post.venue_id);
+            return venue ? <SponsoredPost post={item.post} venue={venue} /> : null;
+          }
+          const v = item.venue;
           const now = vibes[v.id];
           const clip = latestClip(reports, v.id);
           const genre = latestGenre(reports, v.id);
@@ -228,7 +262,43 @@ export default function Home() {
   );
 }
 
+// A Pro venue's ad between the live venues, marked as sponsored like on Instagram
+function SponsoredPost({ post, venue }: { post: Post; venue: Venue }) {
+  const colors = useColors();
+  const TypeIcon = POST_ICONS[post.type];
+  const open = () => router.push({ pathname: '/venue/[id]', params: { id: venue.id, post: post.id } });
+  return (
+    <View style={styles.card}>
+      <Pressable style={styles.cardHead} onPress={open}>
+        <VenueAvatar type={venue.type} size={40} live={false} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.name, { color: colors.text }]}>{venue.name}</Text>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>Sponzorisano · {POST_TYPE_LABELS[post.type]}</Text>
+        </View>
+      </Pressable>
+      {post.media_path && post.media_kind && <PostMedia kind={post.media_kind} path={post.media_path} style={styles.adMedia} />}
+      <Pressable onPress={open} style={[styles.adButton, { backgroundColor: colors.backgroundElement }]}>
+        <TypeIcon size={18} color={colors.accent} />
+        <Text style={[styles.adButtonText, { color: colors.text }]}>Pogledaj lokal</Text>
+        <ChevronRight size={18} color={colors.textSecondary} />
+      </Pressable>
+      <Pressable onPress={open} style={styles.captions}>
+        <Text style={[styles.caption, { color: colors.text }]} numberOfLines={3}>
+          <Text style={styles.bold}>{venue.name}</Text> {post.title}
+          {post.body ? ` ${post.body}` : ''}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  adRing: { width: 68, height: 68, borderRadius: 34, padding: 3 },
+  adInner: { flex: 1, borderRadius: 31, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  adThumb: { width: '100%', height: '100%' },
+  adMedia: { borderRadius: 18, maxHeight: undefined },
+  adButton: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 12, paddingHorizontal: Spacing.three, borderRadius: 12 },
+  adButtonText: { flex: 1, fontFamily: Fonts.bodyBold, fontSize: 15 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingRight: Platform.OS === 'web' ? Spacing.three : 0 },
   dot: { position: 'absolute', top: -6, right: -8, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   dotText: { fontSize: 10, fontFamily: Fonts.bodyBold },

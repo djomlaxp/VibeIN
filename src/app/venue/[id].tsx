@@ -17,7 +17,7 @@ import type { Post, Venue, VibeNow, VibeReport } from '@/lib/types';
 import { CROWD_LABELS, POST_TYPE_LABELS, VENUE_TYPE_LABELS, errorMessage, timeAgo, vibeColor } from '@/lib/vibe';
 
 export default function VenueScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, post } = useLocalSearchParams<{ id: string; post?: string }>();
   const colors = useColors();
   const { session } = useAuth();
   const [venue, setVenue] = useState<Venue | null>(null);
@@ -26,7 +26,8 @@ export default function VenueScreen() {
   const [archived, setArchived] = useState<VibeReport[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [claimPending, setClaimPending] = useState(false);
-  const [openPost, setOpenPost] = useState<string | null>(null);
+  // An ad on the home feed opens the venue with its post already showing
+  const [openPost, setOpenPost] = useState<string | null>(post ?? null);
   const [sharing, setSharing] = useState(false);
   const [gridTab, setGridTab] = useState<'recent' | 'archive'>('recent');
   const { favorites, toggleFavorite } = useCity();
