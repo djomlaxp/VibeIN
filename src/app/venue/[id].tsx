@@ -2,21 +2,22 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AtSign, BadgeCheck, BarChart3, ChevronRight, Flag, Flame, Globe, Grid3x3, Heart, Navigation, Pencil, Phone, Pin, Plus, Share2, Star, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { VIBE_ICONS, genreIcon, type IconComponent } from '@/components/icons';
 import { ShareSheet } from '@/components/share-sheet';
+import { PostMedia } from '@/components/post-media';
 import { POST_ICONS, VenueAvatar } from '@/components/venue-avatar';
 import { VenueMedia } from '@/components/venue-media';
 import { Fonts, LiveGradient, OwnerColors, Spacing, useColors } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { REPORT_COLUMNS, useCity } from '@/lib/city';
-import { supabase } from '@/lib/supabase';
+import { POST_MEDIA_BUCKET, postMediaUrl, supabase } from '@/lib/supabase';
 import type { Post, Venue, VibeNow, VibeReport } from '@/lib/types';
 import { CROWD_LABELS, POST_TYPE_LABELS, VENUE_TYPE_LABELS, errorMessage, timeAgo, vibeColor } from '@/lib/vibe';
 
 export default function VenueScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, post } = useLocalSearchParams<{ id: string; post?: string }>();
   const colors = useColors();
   const { session } = useAuth();
   const [venue, setVenue] = useState<Venue | null>(null);
@@ -25,7 +26,8 @@ export default function VenueScreen() {
   const [archived, setArchived] = useState<VibeReport[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [claimPending, setClaimPending] = useState(false);
-  const [openPost, setOpenPost] = useState<string | null>(null);
+  // An ad on the home feed opens the venue with its post already showing
+  const [openPost, setOpenPost] = useState<string | null>(post ?? null);
   const [sharing, setSharing] = useState(false);
   const [gridTab, setGridTab] = useState<'recent' | 'archive'>('recent');
   const { favorites, toggleFavorite } = useCity();
@@ -67,6 +69,7 @@ export default function VenueScreen() {
 
   async function deletePost(post: Post) {
     await supabase.from('posts').delete().eq('id', post.id);
+    if (post.media_path) await supabase.storage.from(POST_MEDIA_BUCKET).remove([post.media_path]);
     load();
   }
 
@@ -165,7 +168,14 @@ export default function VenueScreen() {
       {(posts.length > 0 || archived.length > 0) && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.highlights}>
           {posts.map((p) => (
-            <Highlight key={p.id} icon={POST_ICONS[p.type]} label={p.title} on={openPost === p.id} onPress={() => setOpenPost(openPost === p.id ? null : p.id)} />
+            <Highlight
+              key={p.id}
+              icon={POST_ICONS[p.type]}
+              image={p.media_kind === 'image' && p.media_path ? postMediaUrl(p.media_path) : undefined}
+              label={p.title}
+              on={openPost === p.id}
+              onPress={() => setOpenPost(openPost === p.id ? null : p.id)}
+            />
           ))}
           {archived.length > 0 && <Highlight icon={Star} label="Najbolje" on={gridTab === 'archive'} onPress={() => setGridTab('archive')} />}
         </ScrollView>
@@ -174,6 +184,7 @@ export default function VenueScreen() {
       {shownPost && (
         <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
           <PostLabel type={shownPost.type} />
+          {shownPost.media_path && shownPost.media_kind && <PostMedia key={shownPost.id} kind={shownPost.media_kind} path={shownPost.media_path} />}
           <Text style={[styles.cardTitle, { color: colors.accentWarm }]}>{shownPost.title}</Text>
           {shownPost.body && <Text style={muted}>{shownPost.body}</Text>}
           {isOwner && (
@@ -270,12 +281,12 @@ function TileReport({ report: r }: { report: VibeReport }) {
 }
 
 // Round shortcut under the profile, like story highlights
-function Highlight({ icon: Icon, label, on, onPress }: { icon: LucideIcon; label: string; on: boolean; onPress: () => void }) {
+function Highlight({ icon: Icon, image, label, on, onPress }: { icon: LucideIcon; image?: string; label: string; on: boolean; onPress: () => void }) {
   const colors = useColors();
   return (
     <Pressable onPress={onPress} style={styles.highlight}>
       <View style={[styles.highlightCircle, { borderColor: on ? colors.accent : colors.backgroundSelected, backgroundColor: colors.backgroundElement }]}>
-        <Icon size={26} color={on ? colors.accent : colors.text} />
+        {image ? <Image source={{ uri: image }} style={styles.highlightImage} /> : <Icon size={26} color={on ? colors.accent : colors.text} />}
       </View>
       <Text numberOfLines={1} style={[styles.highlightText, { color: colors.text }]}>
         {label}
@@ -364,6 +375,7 @@ const styles = StyleSheet.create({
   highlights: { gap: Spacing.three },
   highlight: { width: 72, alignItems: 'center', gap: 4 },
   highlightCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  highlightImage: { width: 56, height: 56, borderRadius: 28 },
   highlightText: { fontFamily: Fonts.body, fontSize: 12, maxWidth: 72 },
   gridTabs: { flexDirection: 'row', borderTopWidth: 1 },
   gridTab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderTopWidth: 2, borderColor: 'transparent', marginTop: -1 },

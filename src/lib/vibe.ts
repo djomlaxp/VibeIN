@@ -15,7 +15,13 @@ export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
   stadium: 'Stadion',
 };
 
-export const POST_TYPE_LABELS = { promo: 'Promocija', event: 'Najava', info: 'Obaveštenje' } as const;
+export const POST_TYPE_LABELS = {
+  promo: 'Promocija',
+  event: 'Najava',
+  prices: 'Cene pića',
+  giveaway: 'Nagradna igra',
+  info: 'Obaveštenje',
+} as const;
 
 export const CROWD_LABELS = ['Prazno', 'Umereno', 'Puno', 'Krcato'];
 
@@ -41,6 +47,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_authenticated: 'Prijavi se da bi objavio atmosferu.',
   too_far_from_venue: `Moraš biti na manje od ${MAX_REPORT_DISTANCE_M} m od objekta.`,
   rate_limited: `Možeš poslati jednu objavu za ovaj objekat na ${REPORT_COOLDOWN_MIN} minuta.`,
+  pro_required: 'Slike i video u objavama imaju samo VibeIN Pro članovi.',
   owner_cannot_report: 'Vlasnik ne može da ocenjuje atmosferu u svom objektu.',
   invalid_video_path: 'Snimak nije ispravan, pokušaj ponovo.',
   not_venue_owner: 'Samo vlasnik objekta može arhivirati snimke.',

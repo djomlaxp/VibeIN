@@ -35,5 +35,12 @@ export function welcomeClipUrl(path: string) {
   return supabase.storage.from(WELCOME_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+// Pictures and short videos on Pro venues' posts, under <venue id>/<file>
+export const POST_MEDIA_BUCKET = 'post-media';
+
+export function postMediaUrl(path: string) {
+  return supabase.storage.from(POST_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
 // Private: documents that prove someone owns a venue, readable only by admins
 export const CLAIM_DOCS_BUCKET = 'claim-docs';

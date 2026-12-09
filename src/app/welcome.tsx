@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { Flame, Heart, Play, Users, Video } from 'lucide-react-native';
+import { Flame, Heart, Users, Video } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,11 +22,11 @@ import { CROWD_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, distanceMeters, formatDis
 
 // Made-up looping example clips (animations, not real people or places) so a
 // new visitor sees what the app looks like before making a profile.
-type Example = { video: number | string; poster?: number; label: string; score: number; crowd: number; minutes: number; length: string };
+type Example = { video: number | string; poster?: number; label: string; score: number; crowd: number; minutes: number };
 const EXAMPLES: Example[] = [
-  { video: require('@/assets/welcome/club.mp4'), poster: require('@/assets/welcome/club.jpg'), label: 'Klub', score: 4.8, crowd: 3, minutes: 2, length: '0:24' },
-  { video: require('@/assets/welcome/cafe.mp4'), poster: require('@/assets/welcome/cafe.jpg'), label: 'Kafić', score: 4.6, crowd: 2, minutes: 5, length: '0:41' },
-  { video: require('@/assets/welcome/concert.mp4'), poster: require('@/assets/welcome/concert.jpg'), label: 'Koncert', score: 4.5, crowd: 3, minutes: 8, length: '0:18' },
+  { video: require('@/assets/welcome/club.mp4'), poster: require('@/assets/welcome/club.jpg'), label: 'Klub', score: 4.8, crowd: 3, minutes: 2 },
+  { video: require('@/assets/welcome/cafe.mp4'), poster: require('@/assets/welcome/cafe.jpg'), label: 'Kafić', score: 4.6, crowd: 2, minutes: 5 },
+  { video: require('@/assets/welcome/concert.mp4'), poster: require('@/assets/welcome/concert.jpg'), label: 'Koncert', score: 4.5, crowd: 3, minutes: 8 },
 ];
 
 const FEATURES: { icon: IconComponent; title: string; text: string }[] = [
@@ -294,10 +294,6 @@ function ExampleClip({ example: e, width, height, active, big }: { example: Exam
           <Pill live label="UŽIVO" />
         </View>
       )}
-      <View style={styles.tileLength}>
-        <Play size={10} color={Colors.text} fill={Colors.text} />
-        <Text style={styles.tileSmall}>{e.length}</Text>
-      </View>
       <View style={styles.tileInfo}>
         <View style={styles.tileScoreRow}>
           <Flame size={big ? 18 : 13} color={Colors.accent} />
@@ -344,7 +340,6 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.backgroundElement },
   tileShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '60%' },
   tileLive: { position: 'absolute', top: 8, left: 8 },
-  tileLength: { position: 'absolute', top: 6, right: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(12,18,16,0.7)', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
   tileInfo: { position: 'absolute', left: 8, right: 8, bottom: 6 },
   tileScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   tileScore: { color: Colors.text, fontFamily: Fonts.displayBold, fontSize: 14 },
