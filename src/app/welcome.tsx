@@ -22,11 +22,11 @@ import { CROWD_LABELS, VENUE_TYPE_LABELS, VIBE_LABELS, distanceMeters, formatDis
 
 // Made-up looping example clips (animations, not real people or places) so a
 // new visitor sees what the app looks like before making a profile.
-type Example = { video: number | string; poster?: number; label: string; score: number; crowd: number; minutes: number };
+type Example = { video: number | string; poster?: number; label: string; score: number; crowd: number; minutes: number; fit?: 'cover' | 'contain' };
 const EXAMPLES: Example[] = [
   { video: require('@/assets/welcome/club.mp4'), poster: require('@/assets/welcome/club.jpg'), label: 'Klub', score: 4.8, crowd: 3, minutes: 2 },
   { video: require('@/assets/welcome/cafe.mp4'), poster: require('@/assets/welcome/cafe.jpg'), label: 'Kafić', score: 4.6, crowd: 2, minutes: 5 },
-  { video: require('@/assets/welcome/concert.mp4'), poster: require('@/assets/welcome/concert.jpg'), label: 'Koncert', score: 4.5, crowd: 3, minutes: 8 },
+  { video: require('@/assets/welcome/concert.mp4'), poster: require('@/assets/welcome/concert.jpg'), label: 'Koncert', score: 4.5, crowd: 3, minutes: 8, fit: 'contain' },
 ];
 
 const FEATURES: { icon: IconComponent; title: string; text: string }[] = [
@@ -287,7 +287,7 @@ function ExampleClip({ example: e, width, height, active, big }: { example: Exam
   return (
     <View style={[styles.tile, { width, height }]}>
       {e.poster && <Image source={e.poster} style={StyleSheet.absoluteFill} contentFit="cover" />}
-      <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} playsInline surfaceType="textureView" />
+      <VideoView player={player} style={styles.video} contentFit={e.fit ?? 'cover'} nativeControls={false} playsInline surfaceType="textureView" />
       <LinearGradient colors={['transparent', 'rgba(12,18,16,0.9)']} style={styles.tileShade} />
       {big && (
         <View style={styles.tileLive}>
