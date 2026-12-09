@@ -7,7 +7,7 @@ const PANCEVO = { lat: 44.8708, lng: 20.6403 };
 // Google Maps key (Maps JavaScript API). It is public by design: Google only
 // accepts it from the websites listed in the key's restrictions. Without a key
 // the map falls back to the free OpenStreetMap version below.
-export const GOOGLE_MAPS_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY || '';
+export const GOOGLE_MAPS_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY || 'AIzaSyCMPF9k05Y5M4guaYJgJ7ql9lB7Ii6ZTjI';
 
 // Dark Google map in the app's "Neon limeta" colors. Places (cafes,
 // restaurants, shops) keep their names visible so the whole city shows up.
@@ -32,7 +32,7 @@ const GOOGLE_DARK_STYLE = [
 // sends its id back to the app (React Native WebView or the web iframe).
 export function mapHtml(markers: MapMarker[]) {
   if (GOOGLE_MAPS_KEY) return googleMapHtml(markers, GOOGLE_MAPS_KEY);
-  return `<!doctype html><html><head>
+  return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -61,7 +61,7 @@ if(markers.length>1)map.fitBounds(markers.map(function(v){return[v.lat,v.lng]}),
 // Same pins on a Google map. Pins are plain HTML (an OverlayView) so they look
 // exactly like the OpenStreetMap ones; tapping sends the venue id to the app.
 function googleMapHtml(markers: MapMarker[], key: string) {
-  return `<!doctype html><html><head>
+  return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
 html,body,#map{height:100%;margin:0;background:${Colors.background}}
