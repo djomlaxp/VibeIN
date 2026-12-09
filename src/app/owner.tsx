@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { genreIcon, type IconComponent } from '@/components/icons';
 import { VENUE_ICONS, POST_ICONS } from '@/components/venue-avatar';
 import { VenueMedia } from '@/components/venue-media';
+import { formatDate, proActive } from '@/components/pro-admin';
 import { Fonts, OwnerColors as C, OwnerGradient, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { REPORT_COLUMNS, useCity } from '@/lib/city';
@@ -148,7 +149,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
         </View>
         <View style={styles.plan}>
           <Sparkles size={16} color={C.accent} />
-          <Text style={styles.planText}>Probni period: sve je besplatno</Text>
+          <Text style={styles.planText}>{proActive(venue) ? `VibeIN Pro do ${formatDate(venue.pro_until!)}` : 'Probni period: sve je besplatno'}</Text>
         </View>
       </LinearGradient>
 

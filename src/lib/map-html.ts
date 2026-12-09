@@ -30,8 +30,9 @@ const GOOGLE_DARK_STYLE = [
 
 // A self-contained Leaflet page with OpenStreetMap tiles. Tapping a venue
 // sends its id back to the app (React Native WebView or the web iframe).
-export function mapHtml(markers: MapMarker[], showMe = true) {
-  if (GOOGLE_MAPS_KEY) return googleMapHtml(markers, GOOGLE_MAPS_KEY, showMe);
+// google: false once this month's free Google map loads are used up (see useGoogleMap).
+export function mapHtml(markers: MapMarker[], showMe = true, google = true) {
+  if (google && GOOGLE_MAPS_KEY) return googleMapHtml(markers, GOOGLE_MAPS_KEY, showMe);
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">

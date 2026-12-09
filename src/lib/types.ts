@@ -9,6 +9,8 @@ export type Venue = {
   description: string | null;
   owner_id: string | null;
   verified: boolean;
+  // Paid VibeIN Biznis Pro until this time (paid outside the app); null = free
+  pro_until?: string | null;
   opening_hours: { text?: string } | null;
   contact: { phone?: string | null; instagram?: string | null; website?: string | null } | null;
   lat: number;

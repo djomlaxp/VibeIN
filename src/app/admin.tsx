@@ -5,6 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { AdminStats } from '@/components/admin-stats';
 import { formStyles } from '@/components/form';
 import { GoogleImportAdmin } from '@/components/google-import-admin';
+import { ProAdmin } from '@/components/pro-admin';
 import { WelcomeClipsAdmin } from '@/components/welcome-clips-admin';
 import { Fonts, Spacing, useColors } from '@/constants/theme';
 import { claimLinkUrl, claimMethodInfo, hasSecretCode } from '@/lib/claims';
@@ -181,6 +182,8 @@ export default function AdminScreen() {
               />
             </View>
           ))}
+
+          <ProAdmin />
 
           <WelcomeClipsAdmin />
 
