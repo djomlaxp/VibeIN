@@ -172,7 +172,7 @@ export default function VenueScreen() {
               key={p.id}
               icon={POST_ICONS[p.type]}
               image={p.media_kind === 'image' && p.media_path ? postMediaUrl(p.media_path) : undefined}
-              label={p.title}
+              label={p.title || 'Objava'}
               on={openPost === p.id}
               onPress={() => setOpenPost(openPost === p.id ? null : p.id)}
             />
@@ -185,7 +185,7 @@ export default function VenueScreen() {
         <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
           <PostLabel type={shownPost.type} />
           {shownPost.media_path && shownPost.media_kind && <PostMedia key={shownPost.id} kind={shownPost.media_kind} path={shownPost.media_path} />}
-          <Text style={[styles.cardTitle, { color: colors.accentWarm }]}>{shownPost.title}</Text>
+          {!!shownPost.title && <Text style={[styles.cardTitle, { color: colors.accentWarm }]}>{shownPost.title}</Text>}
           {shownPost.body && <Text style={muted}>{shownPost.body}</Text>}
           {isOwner && (
             <Pressable onPress={() => deletePost(shownPost)} style={styles.inline}>
