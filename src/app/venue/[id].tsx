@@ -215,7 +215,12 @@ export default function VenueScreen() {
         ) : (
           <View style={styles.grid}>
             {tiles.map((r) => (
-              <View key={r.id} style={styles.tile}>
+              <Pressable
+                key={r.id}
+                style={styles.tile}
+                disabled={!r.video_path}
+                aria-label="Otvori snimak"
+                onPress={() => router.push({ pathname: '/live', params: { venue: venue.id, clips: '1', report: r.id } })}>
                 {/* Clips play on their own in a silent loop, like the feed */}
                 <VenueMedia type={venue.type} videoPath={r.video_path} style={StyleSheet.absoluteFill}>
                   {!r.video_path && <TileReport report={r} />}
@@ -226,7 +231,7 @@ export default function VenueScreen() {
                     </Pressable>
                   )}
                 </VenueMedia>
-              </View>
+              </Pressable>
             ))}
           </View>
         )}
