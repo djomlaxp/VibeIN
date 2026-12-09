@@ -211,7 +211,11 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
         ) : (
           <View style={styles.clips}>
             {clips.map((r) => (
-              <View key={r.id} style={styles.clip}>
+              <Pressable
+                key={r.id}
+                style={styles.clip}
+                aria-label="Otvori snimak"
+                onPress={() => router.push({ pathname: '/live', params: { venue: venue.id, clips: '1', report: r.id } })}>
                 <VenueMedia type={venue.type} videoPath={r.video_path} style={StyleSheet.absoluteFill}>
                   <Pressable
                     onPress={() => toggleArchive(r)}
@@ -228,7 +232,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
                     </View>
                   )}
                 </VenueMedia>
-              </View>
+              </Pressable>
             ))}
           </View>
         )}
