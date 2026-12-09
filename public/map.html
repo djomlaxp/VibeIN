@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"></head>
+<body style="margin:0;background:#0C1210"><script>
+// Empty host page for the web map. The app sends the map page here and it is
+// written in place, so Google sees this real address (djomlaxp.github.io/...)
+// instead of an embedded page with no address, which the key would refuse.
+addEventListener('message', function (e) {
+  if (e.origin !== location.origin || !e.data || typeof e.data.mapHtml !== 'string') return;
+  document.open(); document.write(e.data.mapHtml); document.close();
+});
+parent.postMessage(JSON.stringify({ mapReady: true }), location.origin);
+</script></body></html>
