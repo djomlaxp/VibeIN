@@ -6,9 +6,10 @@ import { type MapMarker, mapHtml } from '@/lib/map-html';
 // than an inline iframe, because Google only accepts the key from our address.
 const HOST_PAGE = `${(process.env.EXPO_BASE_URL ?? '').replace(/\/$/, '')}/map.html`;
 
-export function VenueMap({ markers, onSelect }: { markers: MapMarker[]; onSelect: (id: string) => void }) {
+// showMe: the visitor's own position (blue dot + button); asks for location access.
+export function VenueMap({ markers, onSelect, showMe = true }: { markers: MapMarker[]; onSelect: (id: string) => void; showMe?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const html = useMemo(() => mapHtml(markers), [markers]);
+  const html = useMemo(() => mapHtml(markers, showMe), [markers, showMe]);
 
   useEffect(() => {
     const send = () => frame.current?.contentWindow?.postMessage({ mapHtml: html }, location.origin);
@@ -24,5 +25,5 @@ export function VenueMap({ markers, onSelect }: { markers: MapMarker[]; onSelect
     return () => window.removeEventListener('message', listener);
   }, [html, onSelect]);
 
-  return <iframe ref={frame} key={html} title="Mapa" src={HOST_PAGE} style={{ flex: 1, border: 0, width: '100%', height: '100%' }} />;
+  return <iframe ref={frame} key={html} title="Mapa" src={HOST_PAGE} allow="geolocation" style={{ flex: 1, border: 0, width: '100%', height: '100%' }} />;
 }

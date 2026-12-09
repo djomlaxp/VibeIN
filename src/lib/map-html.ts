@@ -30,8 +30,8 @@ const GOOGLE_DARK_STYLE = [
 
 // A self-contained Leaflet page with OpenStreetMap tiles. Tapping a venue
 // sends its id back to the app (React Native WebView or the web iframe).
-export function mapHtml(markers: MapMarker[]) {
-  if (GOOGLE_MAPS_KEY) return googleMapHtml(markers, GOOGLE_MAPS_KEY);
+export function mapHtml(markers: MapMarker[], showMe = true) {
+  if (GOOGLE_MAPS_KEY) return googleMapHtml(markers, GOOGLE_MAPS_KEY, showMe);
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -60,7 +60,7 @@ if(markers.length>1)map.fitBounds(markers.map(function(v){return[v.lat,v.lng]}),
 
 // Same pins on a Google map. Pins are plain HTML (an OverlayView) so they look
 // exactly like the OpenStreetMap ones; tapping sends the venue id to the app.
-function googleMapHtml(markers: MapMarker[], key: string) {
+function googleMapHtml(markers: MapMarker[], key: string, showMe: boolean) {
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
@@ -68,6 +68,8 @@ html,body,#map{height:100%;margin:0;background:${Colors.background}}
 .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:3px solid;background:${Colors.backgroundElement};color:${Colors.text};font:700 12px system-ui,sans-serif;cursor:pointer;box-sizing:content-box}
 .pin span{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:6px;background:${Colors.backgroundElement};font:600 13px system-ui,sans-serif;display:none}
 .pin:hover span{display:block}
+.me{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#4C8DFF;border:3px solid #fff;box-shadow:0 0 0 8px rgba(76,141,255,.25);pointer-events:none}
+.locate{position:absolute;right:14px;bottom:28px;width:44px;height:44px;border-radius:50%;border:0;background:${Colors.backgroundElement};color:${Colors.text};display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
 </style></head><body><div id="map"></div><script>
 var markers=${JSON.stringify(markers)};
 var style=${JSON.stringify(GOOGLE_DARK_STYLE)};
@@ -88,6 +90,25 @@ function init(){
   Pin.prototype.draw=function(){var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.v.lat,this.v.lng));this.d.style.left=p.x+'px';this.d.style.top=p.y+'px';};
   Pin.prototype.onRemove=function(){this.d.remove();};
   markers.forEach(function(v){new Pin(v);});
+  // The visitor's own position: a blue dot, plus a button that centers on it.
+  if(${showMe}){
+  var me=null,meDot=null;
+  function Me(){this.setMap(map);}
+  Me.prototype=new google.maps.OverlayView();
+  Me.prototype.onAdd=function(){this.d=document.createElement('div');this.d.className='me';this.getPanes().overlayLayer.appendChild(this.d);};
+  Me.prototype.draw=function(){if(!me)return;var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(me.lat,me.lng));this.d.style.left=p.x+'px';this.d.style.top=p.y+'px';};
+  Me.prototype.onRemove=function(){this.d.remove();};
+  var btn=document.createElement('button');btn.className='locate';btn.setAttribute('aria-label','Moja lokacija');
+  btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+  var follow=false;
+  btn.onclick=function(){follow=true;if(me){map.panTo(me);if(map.getZoom()<15)map.setZoom(15);}};
+  document.body.appendChild(btn);
+  if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){
+    me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(!meDot)meDot=new Me();else meDot.draw();
+    if(follow){follow=false;map.panTo(me);if(map.getZoom()<15)map.setZoom(15);}
+  },function(){},{enableHighAccuracy:true,maximumAge:30000});
+  }
   if(markers.length>1){var b=new google.maps.LatLngBounds();markers.forEach(function(v){b.extend({lat:v.lat,lng:v.lng});});map.fitBounds(b,50);google.maps.event.addListenerOnce(map,'idle',function(){if(map.getZoom()>16)map.setZoom(16);});}
 }
 </script>
