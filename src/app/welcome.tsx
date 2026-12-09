@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Flame, Heart, Users, Video } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { IconComponent } from '@/components/icons';
@@ -274,6 +274,32 @@ function useWelcomeClips() {
   });
 }
 
+// Behind a clip shown whole: the same clip zoomed to fill the frame, blurred and
+// dimmed, so there are no dark bars and the clip itself is not cropped or stretched.
+function BlurredFill({ video, active }: { video: Example['video']; active: boolean }) {
+  const player = useVideoPlayer(video, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+  useEffect(() => {
+    if (active) player.play();
+    else player.pause();
+  }, [player, active]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <VideoView
+        player={player}
+        style={[styles.video, Platform.OS === 'web' && ({ filter: 'blur(14px)', transform: [{ scale: 1.15 }] } as object)]}
+        contentFit="cover"
+        nativeControls={false}
+        playsInline
+        surfaceType="textureView"
+      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(12,18,16,0.35)' }]} />
+    </View>
+  );
+}
+
 function ExampleClip({ example: e, width, height, active, big }: { example: Example; width: number; height: number; active: boolean; big?: boolean }) {
   const player = useVideoPlayer(e.video, (p) => {
     p.loop = true;
@@ -287,6 +313,7 @@ function ExampleClip({ example: e, width, height, active, big }: { example: Exam
   return (
     <View style={[styles.tile, { width, height }]}>
       {e.poster && <Image source={e.poster} style={StyleSheet.absoluteFill} contentFit="cover" />}
+      {e.fit === 'contain' && <BlurredFill video={e.video} active={active} />}
       <VideoView player={player} style={styles.video} contentFit={e.fit ?? 'cover'} nativeControls={false} playsInline surfaceType="textureView" />
       <LinearGradient colors={['transparent', 'rgba(12,18,16,0.9)']} style={styles.tileShade} />
       {big && (
