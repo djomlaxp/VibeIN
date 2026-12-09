@@ -14,6 +14,7 @@ import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { REPORT_COLUMNS, useCity } from '@/lib/city';
 import { latestClip, latestGenre, latestPost } from '@/lib/feed';
+import { useClipLikes } from '@/lib/likes';
 import { supabase } from '@/lib/supabase';
 import type { Venue, VibeReport } from '@/lib/types';
 import { CROWD_LABELS, VENUE_TYPE_LABELS, distanceMeters, formatDistance, timeAgo } from '@/lib/vibe';
@@ -33,7 +34,7 @@ export default function Live() {
   const params = useLocalSearchParams<{ venue?: string; clips?: string; report?: string }>();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
-  const { venues, vibes, reports, posts, position, favorites, toggleFavorite } = useCity();
+  const { venues, vibes, reports, posts, position, favorites } = useCity();
   const [tab, setTab] = useState<Tab>('hot');
   const [height, setHeight] = useState(0);
   const [active, setActive] = useState(0);
@@ -91,8 +92,12 @@ export default function Live() {
 
   const close = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), []);
 
-  async function save(id: string) {
-    if (!(await toggleFavorite(id))) router.push('/login');
+  // Likes go to the clip on screen; the venue's owner sees them in VibeIN Biznis.
+  // Saving a venue stays on the venue's own page.
+  const likes = useClipLikes(slides.map((s) => s.clip?.id).filter((x): x is string => !!x));
+
+  async function like(reportId: string) {
+    if (!(await likes.toggle(reportId))) router.push('/login');
   }
 
   const empty = clipMode
@@ -125,7 +130,8 @@ export default function Live() {
             const now = vibes[v.id];
             const post = latestPost(posts, v.id);
             const genre = clip?.music_genre ?? latestGenre(reports, v.id);
-            const saved = favorites.has(v.id);
+            const liked = !!clip && likes.mine.has(clip.id);
+            const likeCount = clip ? likes.counts[clip.id] ?? 0 : 0;
             const caption = clipMode
               ? clip
                 ? `Snimak gosta ${timeAgo(clip.created_at)}${clip.archived ? ' · arhiva' : ''}`
@@ -135,7 +141,14 @@ export default function Live() {
               <VenueMedia type={v.type} videoPath={clip?.video_path} playing={index === active} style={{ height }}>
                 <View style={[styles.rail, { bottom: insets.bottom + 120 }]}>
                   <VibeBadge score={clipMode && clip ? clip.vibe : now?.vibe_score ?? null} size="large" />
-                  <RailButton icon={Heart} label={saved ? 'Sačuvano' : 'Sačuvaj'} active={saved} onPress={() => save(v.id)} />
+                  {clip && (
+                    <RailButton
+                      icon={Heart}
+                      label={likeCount > 0 ? String(likeCount) : 'Sviđa mi se'}
+                      active={liked}
+                      onPress={() => like(clip.id)}
+                    />
+                  )}
                   <RailButton icon={MapPin} label="Vodi me" onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`)} />
                   <RailButton icon={Share2} label="Podeli" onPress={() => setSharing(item)} />
                   <RailButton icon={Video} label="Snimi" onPress={() => router.push(session ? { pathname: '/report/[id]', params: { id: v.id } } : '/login')} />

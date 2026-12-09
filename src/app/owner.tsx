@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Sparkles,
+  Heart,
   Star,
   Store,
   Trash2,
@@ -30,6 +31,7 @@ import { Fonts, OwnerColors as C, OwnerGradient, Spacing } from '@/constants/the
 import { useAuth } from '@/lib/auth';
 import { REPORT_COLUMNS, useCity } from '@/lib/city';
 import { WEEKDAYS, clipStillAvailable, ownerStats } from '@/lib/owner';
+import { useClipLikes } from '@/lib/likes';
 import { POST_MEDIA_BUCKET, supabase } from '@/lib/supabase';
 import type { Post, Venue, VibeReport } from '@/lib/types';
 import { POST_TYPE_LABELS, VENUE_TYPE_LABELS, errorMessage, timeAgo, vibeColor } from '@/lib/vibe';
@@ -93,6 +95,9 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
   const month = useMemo(() => reports.filter((r) => Date.now() - new Date(r.created_at).getTime() < 30 * 24 * 60 * 60 * 1000), [reports]);
   const stats = useMemo(() => ownerStats(month), [month]);
   const clips = reports.filter(clipStillAvailable);
+  // Guests' likes on this venue's clips (from the full-screen live view)
+  const likes = useClipLikes(reports.filter((r) => r.video_path).map((r) => r.id));
+  const totalLikes = Object.values(likes.counts).reduce((a, b) => a + b, 0);
   const now = vibes[venue.id];
   const score = now?.vibe_score == null ? null : Number(now.vibe_score);
   const Icon = VENUE_ICONS[venue.type];
@@ -169,6 +174,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
           <Tile value={String(stats.month)} label="za 30 dana" />
           <Tile value={stats.avgVibe == null ? '–' : stats.avgVibe.toFixed(1)} label="prosečan vibe" color={stats.avgVibe == null ? undefined : vibeColor(stats.avgVibe)} />
           <Tile value={String(stats.withVideo)} label="sa snimkom" />
+          <Tile value={String(totalLikes)} label="sviđanja snimaka" />
           <Tile value={stats.topGenre ?? '–'} label="najčešća muzika" small icon={stats.topGenre ? genreIcon(stats.topGenre) : undefined} />
         </View>
       </Section>
@@ -200,7 +206,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
       </Section>
 
       <Section icon={Video} title="Snimci gostiju">
-        <Text style={styles.muted}>Snimci se brišu posle 3 sata. Dodirni zvezdicu da sačuvaš najbolje na profilu lokala, tada ostaju zauvek.</Text>
+        <Text style={styles.muted}>Snimci se brišu posle 3 sata. Dodirni zvezdicu da sačuvaš najbolje na profilu lokala, tada ostaju zauvek. Srce pokazuje koliko se snimak svideo gostima.</Text>
         {clips.length === 0 ? (
           <Text style={styles.small}>Trenutno nema snimaka.</Text>
         ) : (
@@ -216,6 +222,12 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
                     <Star size={16} color={r.archived ? C.onAccent : C.text} fill={r.archived ? C.onAccent : 'transparent'} />
                   </Pressable>
                   <Text style={styles.clipTime}>{r.archived ? 'Sačuvan' : timeAgo(r.created_at)}</Text>
+                  {!!likes.counts[r.id] && (
+                    <View style={styles.clipLikes}>
+                      <Heart size={13} color="#fff" fill="#fff" />
+                      <Text style={styles.clipLikesText}>{likes.counts[r.id]}</Text>
+                    </View>
+                  )}
                 </VenueMedia>
               </View>
             ))}
@@ -487,6 +499,8 @@ const styles = StyleSheet.create({
   clips: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   clip: { width: '32.4%', aspectRatio: 3 / 4, borderRadius: 10, overflow: 'hidden', backgroundColor: C.backgroundSelected },
   star: { position: 'absolute', top: 6, right: 6, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#110D1A99' },
+  clipLikes: { position: 'absolute', right: 8, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 3 },
+  clipLikesText: { color: '#fff', fontFamily: Fonts.bodyBold, fontSize: 12 },
   clipTime: { position: 'absolute', left: 8, bottom: 6, color: '#fff', fontFamily: Fonts.bodyBold, fontSize: 12 },
   post: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: 4 },
   postIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: C.backgroundSelected },
