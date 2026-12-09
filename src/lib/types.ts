@@ -40,7 +40,7 @@ export type VibeReport = {
   created_at: string;
 };
 
-export type PostType = 'promo' | 'event' | 'info';
+export type PostType = 'promo' | 'event' | 'prices' | 'giveaway' | 'info';
 
 export type Post = {
   id: string;
@@ -50,6 +50,9 @@ export type Post = {
   body: string | null;
   valid_to: string | null;
   created_at: string;
+  // Pro venues can attach a picture or a video up to 30 s (post-media bucket)
+  media_path?: string | null;
+  media_kind?: 'image' | 'video' | null;
 };
 
 export type AppNotification = {

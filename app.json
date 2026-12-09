@@ -46,7 +46,15 @@
           "locationWhenInUsePermission": "VibeIN proverava da li si u objektu kada prijavljuješ atmosferu."
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VibeIN koristi tvoje slike i snimke da ih objaviš na stranici svog lokala.",
+          "cameraPermission": "VibeIN koristi kameru da snimiš kratak video atmosfere.",
+          "microphonePermission": "VibeIN koristi mikrofon da snimak ima zvuk atmosfere."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

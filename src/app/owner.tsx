@@ -30,7 +30,7 @@ import { Fonts, OwnerColors as C, OwnerGradient, Spacing } from '@/constants/the
 import { useAuth } from '@/lib/auth';
 import { REPORT_COLUMNS, useCity } from '@/lib/city';
 import { WEEKDAYS, clipStillAvailable, ownerStats } from '@/lib/owner';
-import { supabase } from '@/lib/supabase';
+import { POST_MEDIA_BUCKET, supabase } from '@/lib/supabase';
 import type { Post, Venue, VibeReport } from '@/lib/types';
 import { POST_TYPE_LABELS, VENUE_TYPE_LABELS, errorMessage, timeAgo, vibeColor } from '@/lib/vibe';
 
@@ -109,6 +109,7 @@ function Dashboard({ venue, mine, onPick }: { venue: Venue; mine: Venue[]; onPic
     if (confirmDelete !== p.id) return setConfirmDelete(p.id);
     setConfirmDelete(null);
     const { error } = await supabase.from('posts').delete().eq('id', p.id);
+    if (!error && p.media_path) await supabase.storage.from(POST_MEDIA_BUCKET).remove([p.media_path]);
     setError(error ? errorMessage(error) : null);
     load();
   }

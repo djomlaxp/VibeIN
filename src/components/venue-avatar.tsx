@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { CalendarDays, Coffee, Disc3, Info, MicVocal, Tag, Trophy, UtensilsCrossed, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Coffee, Disc3, Gift, Info, MicVocal, Tag, Trophy, Wine, UtensilsCrossed, type LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Colors, LiveGradient } from '@/constants/theme';
@@ -13,7 +13,13 @@ export const VENUE_ICONS: Record<VenueType, LucideIcon> = {
   stadium: Trophy,
 };
 
-export const POST_ICONS: Record<PostType, LucideIcon> = { promo: Tag, event: CalendarDays, info: Info };
+export const POST_ICONS: Record<PostType, LucideIcon> = {
+  promo: Tag,
+  event: CalendarDays,
+  prices: Wine,
+  giveaway: Gift,
+  info: Info,
+};
 
 // A venue's round picture: its type icon inside a ring that turns into the
 // live gradient when people reported the atmosphere recently.
