@@ -160,7 +160,7 @@ function CityMap() {
   return (
     <Pressable style={styles.map} onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })} aria-label="Mapa mesta">
       <View pointerEvents="none" style={{ flex: 1 }}>
-        <VenueMap markers={markers} onSelect={() => {}} />
+        <VenueMap markers={markers} onSelect={() => {}} showMe={false} />
       </View>
     </Pressable>
   );

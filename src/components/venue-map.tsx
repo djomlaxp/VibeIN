@@ -2,11 +2,13 @@ import { WebView } from 'react-native-webview';
 
 import { type MapMarker, mapHtml } from '@/lib/map-html';
 
-export function VenueMap({ markers, onSelect }: { markers: MapMarker[]; onSelect: (id: string) => void }) {
+// showMe: the visitor's own position (blue dot + button); asks for location access.
+export function VenueMap({ markers, onSelect, showMe = true }: { markers: MapMarker[]; onSelect: (id: string) => void; showMe?: boolean }) {
   return (
     <WebView
       originWhitelist={['*']}
-      source={{ html: mapHtml(markers), baseUrl: 'https://vibein.app/' }}
+      geolocationEnabled
+      source={{ html: mapHtml(markers, showMe), baseUrl: 'https://vibein.app/' }}
       style={{ flex: 1, backgroundColor: 'transparent' }}
       onMessage={(e) => {
         const { venue } = JSON.parse(e.nativeEvent.data);
